@@ -655,7 +655,9 @@ the bottom on a phone) switches between **Mail**, **Calendar**,
 the account and its settings, the language and signing out. **Mail** opens
 the mailbox in the browser (`/mail`): the folders of the own mailbox and
 of the shared and delegated mailboxes one may read (folded under their
-address until opened), the messages of a
+address until opened; folders with folders inside fold too, and folders
+named in levels such as `Old/Projects/2025` show as such a tree even
+without folders for the levels), the messages of a
 folder with a search, and the message itself. From there one answers,
 answers everyone, forwards (with the attachments), marks as unread or
 flagged, moves to another folder or deletes (into the trash; in the trash
@@ -1550,7 +1552,10 @@ mail** on its page). Both are noted in the activity log.
 3. **Check the account:** OwnMail signs in and lists the folders with the
    number of messages and their size, and whether they fit into the
    mailbox. Nothing is copied yet. Untick folders you don't want; junk and
-   deleted mail are left out unless you switch them on.
+   deleted mail are left out unless you switch them on. Folders of other
+   people's or shared mailboxes the account could open at the old server
+   (often under `Shared/` or `Other Users/`) are not its mail and are
+   never listed or copied: give access to those mailboxes here instead.
 4. **Start copying.** The import runs on the server; you can close the page.
    The mailbox shows its progress, what was copied, skipped as already there
    or not copied, and the messages that were left out with the reason.
