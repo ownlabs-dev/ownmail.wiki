@@ -73,7 +73,8 @@ setting alone. Bounces to senders on other servers stay English.
   checked. You enter them at your DNS provider yourself; OwnMail never
   changes DNS.
 - **Spam checks** on incoming mail: senders' signatures and policies,
-  blocklists, a simple score and a Junk folder. Dangerous attachments
+  blocklists, a simple score and a Junk folder, and a filter that learns
+  from the mail people move into and out of Junk. Dangerous attachments
   (programs, scripts, documents with macros) are refused, also when they
   are renamed or packed into a zip file.
 - **Limits** on how much each mailbox and domain may send. A mailbox that
@@ -1240,6 +1241,44 @@ the catch-all.
 **Hide from the address book** keeps the address out of the organisation's
 **Directory** address book.
 
+## Archive
+
+A domain can keep a copy of every message that reaches or leaves one of
+its mailboxes (**Archive** in the domain's **Settings**), for example for
+record-keeping rules (in Germany often 6 or 10 years). The copies are kept
+apart from the mailboxes: deleting a message, a folder or the whole
+mailbox does not touch them, and they don't count against any mailbox's
+storage.
+
+- **Keep copies for** 1 to 30 years, or **No copies**. Copies older than
+  that are removed (checked once an hour). Changing the years applies to
+  the copies kept so far too. With **No copies**, nothing new is kept and
+  the copies kept so far stay until the time they were kept for is up; the
+  same holds when the domain is deleted.
+- **Keep everything for now** (hold): nothing is removed while it is on,
+  also past its time, for example during a dispute.
+- What is kept: every message delivered to a mailbox of the domain (from
+  outside, from other mailboxes, through a forwarding address), exactly as
+  stored, and every message a mailbox sends (in the webmail, mail programs,
+  AI programs), exactly as it left, signed, with all its recipients. Mail
+  sent as or on behalf of a shared mailbox is kept under the shared
+  mailbox. Mail moved here from another server or put into a folder by a
+  mail program is not, since it neither arrived nor left through the
+  server.
+- **Open the archive** searches by sender, recipient, subject or mailbox
+  and by date; each message can be downloaded (`.eml`), and everything that
+  matches as one zip file.
+- Looking into the archive shows other people's mail, so it needs an
+  administrator signed in with a password (never an access token or a
+  connected program), and every search, downloaded message and download of
+  all that match is recorded in the activity log (`mail.archive.searched`,
+  `mail.archive.opened`, `mail.archive.exported`), as is every change of
+  the settings (`mail.domain.archive`).
+- Backups include the archive.
+
+OwnMail keeps the copies unchanged and complete; whether that is enough
+for the rules that apply to you is for you to check.
+
 ## Limits
 
 | | Default |
@@ -1470,6 +1509,19 @@ Server status then shows the relay instead of the port 25 check.
 - **Points for Junk** (1–50, default 5): every sign of spam adds points
   (failed sender checks, suspicious content). Mail with at least this many
   points goes to the Junk folder and is not forwarded to outside addresses.
+
+**Learning from Junk.** Every time someone moves a message into Junk (in
+the webmail with **Junk**, or in any mail program), OwnMail learns it as
+spam; moving one out of Junk (**Not junk**, or into any folder except the
+trash) learns it as wanted mail. Once a mailbox has learned at least 30 of
+each, mail for it is judged by what it learned: mail like its spam gets
+points up to the full **Points for Junk** and goes to Junk; mail like its
+wanted mail loses points and stays in the inbox. Until then the mailbox
+uses what all mailboxes of the server taught together, once that is 30 of
+each. Only the person's own moves count, not filters. What is learned is
+kept as counts of scrambled words, never the words themselves; deleting a
+mailbox deletes what it learned. Each message shows what was learned in
+the header field `X-Ownmail-Learned`.
 - **Hold back first mail from unknown servers** (off by default): the first
   message from a server that cannot show it may send for its domain is
   accepted only when it tries again. Real mail servers do, so such mail
@@ -1695,7 +1747,7 @@ with its `params`, read one after the other.
 | Settings | `GET`/`PUT /api/settings` (`mail_host`, `postmaster_address`, `server_ips`, `acme_email`, `mail_blocklists`, `mail_blocklists_default`, `mail_junk_score`, `mail_greylisting`, `mail_check_service` (`""` for the default); values set by flag are locked) |
 | Status | `GET /api/mail/status`, `GET /api/mail/traffic?range=24h\|7d` (hourly counts: `totals` and `series`), `GET /api/mail/health`, `GET /api/mail/readiness?host=`, `POST /api/mail/checks/outbound`, `GET /api/activity` |
 | Reverse proxy | `GET /api/mail/proxy-certificate?domain=<name>` (no sign-in): 200 when `<name>` is `autoconfig.` or `autodiscover.` of an active domain, else 404; Caddy's `on_demand_tls ask` (see [Docker](Docker#settings-for-mail-programs)) |
-| Domains | `GET`/`POST /api/mail/domains`, `GET`/`DELETE /api/mail/domains/{domain}` (delete with `{"confirm": "<domain>"}`), `POST …/check`, `POST …/activate`, `GET …/records`, `PUT …/mta-sts` (`{"mode": "enforce"}`), `GET …/tls-reports`, `GET`/`POST …/deliverability`, `PUT …/organisation`, `PUT …/may-use-ai`, `PUT …/client-host` (`{"name": "mail.example.com", "record": "cname"}` or `"address"`; `{"name": ""}` removes it) |
+| Domains | `GET`/`POST /api/mail/domains`, `GET`/`DELETE /api/mail/domains/{domain}` (delete with `{"confirm": "<domain>"}`), `POST …/check`, `POST …/activate`, `GET …/records`, `PUT …/mta-sts` (`{"mode": "enforce"}`), `GET …/tls-reports`, `GET`/`POST …/deliverability`, `PUT …/organisation`, `PUT …/may-use-ai`, `PUT …/archive` (`{"years": 10, "hold": false}`), `GET …/archive?q=&after=&before=&cursor=`, `GET …/archive/messages/{id}`, `GET …/archive/export?q=&after=&before=`, `PUT …/client-host` (`{"name": "mail.example.com", "record": "cname"}` or `"address"`; `{"name": ""}` removes it) |
 | Mailboxes | `GET`/`POST /api/mail/domains/{domain}/mailboxes`, `GET /api/mail/mailboxes`, `GET`/`PATCH`/`DELETE /api/mail/mailboxes/{id}`, `POST …/password`, `PUT …/kind`, `PUT …/keep-sent-copy`, `PUT …/booking`, `PUT …/grants`, `DELETE …/grants/{grantee}`, `GET`/`POST …/app-passwords`, `DELETE …/app-passwords/{app}`, `POST …/unblock`, `POST …/two-factor/off`, `GET …/rules`, `PUT …/out-of-office`, `PUT …/forwarding`, `PUT …/may-forward`, `PUT …/may-use-ai`, `GET …/apple-profile`, `GET /api/mail/mailbox-kinds` |
 | Forwarding | `GET`/`POST /api/mail/domains/{domain}/aliases`, `GET /api/mail/aliases`, `GET`/`PUT`/`DELETE /api/mail/aliases/{id}` |
 | Organisations | `GET`/`POST /api/mail/organisations`, `PATCH`/`DELETE /api/mail/organisations/{id}` |
