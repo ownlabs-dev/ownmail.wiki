@@ -7,6 +7,7 @@
 - [Coolify](Coolify)
 - [Reference](Reference)
 - [Updates](Updates)
+- [ErrorReports](ErrorReports)
 - [Releases](Releases)
 - [Backups](Backups)
 

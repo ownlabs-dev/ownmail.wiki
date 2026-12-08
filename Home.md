@@ -17,6 +17,8 @@ requirements and a quick start.
   admin password.
 - [Updates](Updates): the notice about new versions and updating
   from the administration (update container, deploy hook, by hand).
+- [ErrorReports](ErrorReports): anonymous error reports, what
+  they hold and how to turn them off.
 - [Releases](Releases): versions, image tags, which version runs,
   and how releases are made.
 - [Backups](Backups): backups to a Storage Box, SFTP, S3-compatible
