@@ -63,7 +63,7 @@ What `serve` answers on `-listen`:
 | `/api/mcp` | the administration for AI programs, with an access token ([MCP](MCP)) |
 | `/account/api/`, `/dav/`, `/.well-known/caldav`, `/.well-known/carddav` | the mailbox's own account, calendars and contacts |
 | `/mcp`, `/oauth/...`, `/.well-known/oauth-...` | one mailbox's mail for AI programs ([Usage](Usage#ai-programs)) |
-| `/jmap/...`, `/.well-known/jmap` | mail and contacts over JMAP for mail programs ([Groupware](Groupware#jmap)) |
+| `/jmap/...`, `/.well-known/jmap` | mail, contacts and calendars over JMAP for mail programs ([Groupware](Groupware#jmap)) |
 | `/send/emails` | sending from a person's own programs with a sending key ([Usage](Usage#sending-from-your-own-programs)) |
 | `/.well-known/ownmail-probe/<token>` | the token of a running check from outside, only while it runs ([Usage](Usage#reachable-from-outside)) |
 | `/.well-known/acme-challenge/...` | the mail server's certificate (`-tls acme`; the reverse proxy must pass port 80's challenges for the mail server's name on, as Caddy does and Traefik does not, see [Docker](Docker#certificates)) |
