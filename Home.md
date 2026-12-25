@@ -5,7 +5,7 @@ requirements and a quick start.
 
 ## Running OwnMail
 
-- [Docker](Docker): before you start (port 25, reverse DNS,
+- [Docker](Docker): the install script, before you start (port 25, reverse DNS,
   firewall, DNS), Docker Compose with
   [`../docker-compose.yml`](https://github.com/ownlabs-dev/ownmail/blob/main/docker-compose.yml), certificates, IPv6,
   and the image behind your own reverse proxy.
